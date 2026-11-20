@@ -28,8 +28,13 @@ def answer_embed(answer: PipelineAnswer) -> discord.Embed:
 def answer_view(
     answer: PipelineAnswer,
     feedback: FeedbackStore | None,
+    nerd_handler=None,
 ) -> discord.ui.View:
-    view = FeedbackView(feedback) if feedback is not None else discord.ui.View(timeout=None)
+    view = (
+        FeedbackView(feedback, nerd_handler)
+        if feedback is not None
+        else discord.ui.View(timeout=None)
+    )
     if answer.risk is not None:
         view.add_item(
             discord.ui.Button(

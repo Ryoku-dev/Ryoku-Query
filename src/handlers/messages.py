@@ -256,6 +256,7 @@ async def handle_message(
     help_forum_id: int | None = None,
     feedback: FeedbackStore | None = None,
     rate_limiter: UserRateLimiter | None = None,
+    nerd_handler=None,
 ) -> bool:
     query = extract_query(
         message,
@@ -287,7 +288,7 @@ async def handle_message(
     embed = answer_embed(answer)
     send = {
         "embed": embed,
-        "view": answer_view(answer, feedback),
+        "view": answer_view(answer, feedback, nerd_handler),
         "allowed_mentions": discord.AllowedMentions.none(),
     }
     if logo_path.is_file():

@@ -63,12 +63,37 @@ class FeedbackButton(discord.ui.Button):
         await interaction.response.send_message(response, ephemeral=True)
 
 
+class NerdButton(discord.ui.Button):
+    """Phone Nerd Mika: a grounded re-answer from the live repo, not chat.
+
+    The handler is injected (bot.py wires the real NerdClient + embed render);
+    without one the button explains it is unavailable instead of failing silently.
+    """
+
+    def __init__(self, handler=None):
+        super().__init__(
+            label="📞 Phone Nerd Mika",
+            style=discord.ButtonStyle.primary,
+            custom_id="nero_nerd:ask",
+        )
+        self.handler = handler
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        if self.handler is None:
+            await interaction.response.send_message(
+                "Nerd Mika is not configured on this bot.", ephemeral=True
+            )
+            return
+        await self.handler(interaction)
+
+
 class FeedbackView(discord.ui.View):
-    def __init__(self, store: "FeedbackStore"):
+    def __init__(self, store: "FeedbackStore", nerd_handler=None):
         super().__init__(timeout=None)
         self.add_item(FeedbackButton("correct", store))
         self.add_item(FeedbackButton("partially_correct", store))
         self.add_item(FeedbackButton("incorrect", store))
+        self.add_item(NerdButton(nerd_handler))
 
 
 class FeedbackStore:
@@ -261,6 +286,29 @@ class FeedbackStore:
             }
             for row in rows
         ]
+
+    def answer_row(self, answer_message_id: int) -> dict[str, int | str] | None:
+        """The recorded answer row for a message, or None. Used by the nerd
+        button to recover the original question and enforce asker-only phoning."""
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT answer_message_id, request_message_id, requester_id,
+                       decision_kind, card_id, model_route
+                FROM answers WHERE answer_message_id = ?
+                """,
+                (answer_message_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "answer_message_id": row[0],
+            "request_message_id": row[1],
+            "requester_id": row[2],
+            "decision_kind": row[3],
+            "card_id": row[4],
+            "model_route": row[5],
+        }
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path)

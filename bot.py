@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from feedback import FeedbackStore, FeedbackView
 from src.agent.runtime import build_index, build_pipeline, build_prowl
 from src.handlers.messages import UserRateLimiter, extract_query, handle_message
+from src.handlers.nerd_button import build_nerd_handler as _build_nerd_handler
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,9 @@ class Config:
     llm_socket: str
     llm_model: str
     llm_timeout: float
+    nerd_url: str
+    nerd_token: str
+    nerd_timeout: float
 
 
 def _parse_user_limit(value: str) -> tuple[int, float]:
@@ -104,6 +108,9 @@ def load_config() -> Config:
         ).strip(),
         llm_model=os.getenv("NERO_LLM_MODEL", "gpt-6.1-sol").strip(),
         llm_timeout=llm_timeout,
+        nerd_url=os.getenv("NERO_NERD_URL", "").strip(),
+        nerd_token=os.getenv("NERO_NERD_TOKEN", "").strip(),
+        nerd_timeout=float(os.getenv("NERO_NERD_TIMEOUT_SECONDS", "240")),
     )
 
 
@@ -119,7 +126,8 @@ def create_client(config: Config) -> discord.Client:
     intents = discord.Intents.default()
     intents.message_content = True
     client = discord.Client(intents=intents)
-    client.add_view(FeedbackView(feedback))
+    nerd_handler = _build_nerd_handler(config, feedback, client)
+    client.add_view(FeedbackView(feedback, nerd_handler))
 
     @client.event
     async def on_ready():
@@ -143,6 +151,7 @@ def create_client(config: Config) -> discord.Client:
             help_forum_id=config.help_forum_id,
             feedback=feedback,
             rate_limiter=rate_limiter,
+            nerd_handler=nerd_handler,
         )
 
     return client

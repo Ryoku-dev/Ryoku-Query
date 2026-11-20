@@ -208,13 +208,13 @@ class FeedbackStoreTests(unittest.TestCase):
             self.assertEqual(store.record_feedback(101, 7, "partially_correct"), "updated")
             self.assertEqual(store.recent_feedback()[0]["verdict"], "partially_correct")
 
-    def test_view_offers_correct_partial_and_incorrect_buttons(self):
+    def test_view_offers_feedback_buttons_and_nerd_phone(self):
         with tempfile.TemporaryDirectory() as directory:
             view = FeedbackView(FeedbackStore(Path(directory) / "nero-feedback.sqlite3"))
 
         self.assertEqual(
             [item.label for item in view.children],
-            ["Correct", "Partially correct", "Incorrect"],
+            ["Correct", "Partially correct", "Incorrect", "📞 Phone Nerd Mika"],
         )
         self.assertEqual(
             [item.custom_id for item in view.children],
@@ -222,6 +222,7 @@ class FeedbackStoreTests(unittest.TestCase):
                 "nero_feedback:correct",
                 "nero_feedback:partially_correct",
                 "nero_feedback:incorrect",
+                "nero_nerd:ask",
             ],
         )
 
