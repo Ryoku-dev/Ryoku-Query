@@ -46,10 +46,38 @@ def nerd_embed(result: NerdResult, question: str) -> discord.Embed:
 
 
 def build_nerd_handler(config, feedback: FeedbackStore, client: discord.Client):
-    """Return the button callback, or None when the bridge is unconfigured."""
+    """Return the button callback, or None when the bridge is unconfigured.
+
+    One persistent Nerd Mika reply per Nero answer: the first press posts a
+    public "answering…" message, then EDITS it with the result. Later presses
+    edit that same message instead of stacking new ones, and a press while an
+    answer is already in flight is acknowledged privately rather than spawning
+    a duplicate. The reply is always public so others with the same issue see it.
+    """
     if not config.nerd_url or not config.nerd_token:
         return None
     nerd = NerdClient(config.nerd_url, config.nerd_token, timeout=config.nerd_timeout)
+    # answer_message_id -> the single public Nerd Mika reply message id
+    nerd_replies: dict[int, int] = {}
+    # answer_message_id currently being answered (in-flight guard)
+    in_flight: set[int] = set()
+
+    async def _edit_or_send(
+        channel, reply_id: int | None, embed: discord.Embed, reference=None
+    ) -> int | None:
+        """Edit the existing Nerd Mika reply in place, or send the first one as a
+        reply to the asker. Returns its id."""
+        if reply_id is not None:
+            try:
+                existing = await channel.fetch_message(reply_id)
+                await existing.edit(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+                return reply_id
+            except (discord.HTTPException, discord.NotFound):
+                pass  # deleted or unreachable: fall through to a fresh send
+        sent = await channel.send(
+            embed=embed, reference=reference, allowed_mentions=discord.AllowedMentions.none()
+        )
+        return sent.id
 
     async def handler(interaction: discord.Interaction) -> None:
         message = interaction.message
@@ -58,8 +86,6 @@ def build_nerd_handler(config, feedback: FeedbackStore, client: discord.Client):
                 "That answer is no longer available.", ephemeral=True
             )
             return
-        # Only the asker may phone nerd about their own answer (same rule as
-        # feedback voting); staff can always phone.
         row = feedback.answer_row(message.id)
         asker_id = row["requester_id"] if row else None
         is_staff = bool(
@@ -71,26 +97,50 @@ def build_nerd_handler(config, feedback: FeedbackStore, client: discord.Client):
                 ephemeral=True,
             )
             return
-        await interaction.response.defer()
-        question = ""
-        if row:
-            try:
-                request = await message.channel.fetch_message(row["request_message_id"])
-                question = request.content
-            except (discord.HTTPException, discord.NotFound):
-                question = ""
-        if not question:
-            # fall back to the embed's own title/description context
-            question = message.embeds[0].description if message.embeds else ""
-        result = await asyncio.to_thread(
-            nerd.ask,
-            question or "(the original question could not be retrieved)",
-            edition_hint="",
-            actor=f"discord:{interaction.user.id}",
-        )
-        await interaction.followup.send(
-            embed=nerd_embed(result, question),
-            allowed_mentions=discord.AllowedMentions.none(),
-        )
+        if message.id in in_flight:
+            await interaction.response.send_message(
+                "📞 Nerd Mika is already answering this one — watch the reply above.",
+                ephemeral=True,
+            )
+            return
+
+        # Acknowledge privately; the public "researching code…" message is the indicator.
+        await interaction.response.defer(ephemeral=True)
+        in_flight.add(message.id)
+        try:
+            question = ""
+            request = None
+            if row:
+                try:
+                    request = await message.channel.fetch_message(row["request_message_id"])
+                    question = request.content
+                except (discord.HTTPException, discord.NotFound):
+                    request = None
+            if not question:
+                question = message.embeds[0].description if message.embeds else ""
+
+            answering = discord.Embed(
+                title="📞 Nerd Mika is researching code…",
+                description="Pulling the live Ryoku repo and reading the real source. "
+                "This message will update with the answer.",
+                color=NERD_COLOR,
+            )
+            reply_id = await _edit_or_send(
+                message.channel, nerd_replies.get(message.id), answering, reference=request
+            )
+            if reply_id is not None:
+                nerd_replies[message.id] = reply_id
+
+            result = await asyncio.to_thread(
+                nerd.ask,
+                question or "(the original question could not be retrieved)",
+                edition_hint="",
+                actor=f"discord:{interaction.user.id}",
+            )
+            await _edit_or_send(
+                message.channel, nerd_replies.get(message.id), nerd_embed(result, question)
+            )
+        finally:
+            in_flight.discard(message.id)
 
     return handler
