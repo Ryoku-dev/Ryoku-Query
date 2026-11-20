@@ -106,3 +106,12 @@ unstable_commit=$(git -C "$UNSTABLE_DIR" rev-parse --short=12 HEAD)
 docs_commit=$(git -C "$DOCS_DIR" rev-parse --short=12 HEAD)
 printf 'nero refresh: stable=%s unstable=%s docs=%s gui_entries=%s docs_chunks=%s\n' \
     "$stable_commit" "$unstable_commit" "$docs_commit" "$gui_count" "$docs_count"
+
+# Export new incorrect-voted answers for the next card/eval round. Best-effort:
+# a Discord outage must never fail the knowledge refresh itself.
+if [[ -r /etc/nero/nero.env ]]; then
+    "$PYTHON" "$APP_DIR/tools/harvest_feedback.py" \
+        --db "$STATE_DIR/nero-feedback.sqlite3" \
+        --env /etc/nero/nero.env \
+        --state-dir "$STATE_DIR/triage" || printf 'nero refresh: feedback harvest skipped (non-fatal)\n' >&2
+fi

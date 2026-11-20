@@ -1,82 +1,166 @@
 {
-  "schema_version": 1,
-  "cases": [
-    {
-      "id": "prod-reported-login-help",
-      "query": "need help with login",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "recovery.login-screen"
-    },
-    {
-      "id": "prod-reported-snapshot-list",
-      "query": "how do i see my snapshots?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "snapshots.list"
-    },
-    {
-      "id": "prod-reported-fish-config",
-      "query": "where can i change fish config files?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "shell.fish-config"
-    },
-    {
-      "id": "prod-v1-wallpaper-restore",
-      "query": "My wallpaper disappears after I sign in; what should I check first?",
-      "difficulty": "contextual",
-      "expected": "answer",
-      "intent_id": "wallpaper.troubleshoot"
-    },
-    {
-      "id": "prod-v1-display-persistence",
-      "query": "Where do I set monitor scaling so it survives reconnecting the display?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "displays.scale"
-    },
-    {
-      "id": "prod-v1-desktop-widget-editing",
-      "query": "Can I move and resize a desktop widget on stable without editing config files?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "widgets.desktop"
-    },
-    {
-      "id": "prod-v1-dock-live-editing",
-      "query": "Where can I change the dock while keeping it visible in the desktop preview?",
-      "difficulty": "contextual",
-      "expected": "answer",
-      "intent_id": "dock.settings"
-    },
-    {
-      "id": "prod-v1-lockscreen-animation",
-      "query": "Does the global reduced-motion setting turn off the lockscreen windup?",
-      "difficulty": "contextual",
-      "expected": "answer",
-      "intent_id": "lockscreen.animation"
-    },
-    {
-      "id": "prod-v1-default-file-manager",
-      "query": "How do I make Super+E use Dolphin instead of the default file manager?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "apps.default-file-manager"
-    },
-    {
-      "id": "prod-v1-bluetooth-pairing",
-      "query": "Where should I pair a Bluetooth headset before I start collecting logs?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "network.bluetooth-manage"
-    },
-    {
-      "id": "prod-v1-window-background-effect",
-      "query": "Opening a window blurs and darkens my wallpaper; how do I disable that effect?",
-      "difficulty": "easy",
-      "expected": "answer",
-      "intent_id": "appearance.app-opening-effect"
-    }
-  ]
+ "schema_version": 1,
+ "cases": [
+  {
+   "id": "prod-reported-login-help",
+   "query": "need help with login",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "recovery.login-screen"
+  },
+  {
+   "id": "prod-reported-snapshot-list",
+   "query": "how do i see my snapshots?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "snapshots.list"
+  },
+  {
+   "id": "prod-reported-fish-config",
+   "query": "where can i change fish config files?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "shell.fish-config"
+  },
+  {
+   "id": "prod-v1-wallpaper-restore",
+   "query": "My wallpaper disappears after I sign in; what should I check first?",
+   "difficulty": "contextual",
+   "expected": "answer",
+   "intent_id": "wallpaper.troubleshoot"
+  },
+  {
+   "id": "prod-v1-display-persistence",
+   "query": "Where do I set monitor scaling so it survives reconnecting the display?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "displays.scale"
+  },
+  {
+   "id": "prod-v1-desktop-widget-editing",
+   "query": "Can I move and resize a desktop widget on stable without editing config files?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "widgets.desktop"
+  },
+  {
+   "id": "prod-v1-dock-live-editing",
+   "query": "Where can I change the dock while keeping it visible in the desktop preview?",
+   "difficulty": "contextual",
+   "expected": "answer",
+   "intent_id": "dock.settings"
+  },
+  {
+   "id": "prod-v1-lockscreen-animation",
+   "query": "Does the global reduced-motion setting turn off the lockscreen windup?",
+   "difficulty": "contextual",
+   "expected": "answer",
+   "intent_id": "lockscreen.animation"
+  },
+  {
+   "id": "prod-v1-default-file-manager",
+   "query": "How do I make Super+E use Dolphin instead of the default file manager?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "apps.default-file-manager"
+  },
+  {
+   "id": "prod-v1-bluetooth-pairing",
+   "query": "Where should I pair a Bluetooth headset before I start collecting logs?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "network.bluetooth-manage"
+  },
+  {
+   "id": "prod-v1-window-background-effect",
+   "query": "Opening a window blurs and darkens my wallpaper; how do I disable that effect?",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "appearance.app-opening-effect"
+  },
+  {
+   "id": "harvest-greeter-layout-not-keybinds",
+   "query": "how do I change the keyboard layout for sddm? weston is using en",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "input.greeter-layout"
+  },
+  {
+   "id": "harvest-visualizer-not-wallpaper",
+   "query": "the visualizer dots only move smoothly when songs are on, otherwise slow",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "visualizer.smoothness"
+  },
+  {
+   "id": "harvest-light-not-nightlight",
+   "query": "apps only see dark mode even though I set the variant to follow the sun",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "theming.light-dark"
+  },
+  {
+   "id": "harvest-subvolumes-not-gpu",
+   "query": "ryoku does not detect user subvolumes",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "snapshots.root-filesystem"
+  },
+  {
+   "id": "harvest-mango-retired",
+   "query": "when is support coming for Mango",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "compositor.mango-retired"
+  },
+  {
+   "id": "harvest-pacman-safety",
+   "query": "can I safely run sudo pacman -Syu or should I hold Hyprland back",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "updates.distro-safety"
+  },
+  {
+   "id": "harvest-hdmi-not-wallpaper",
+   "query": "change my HDMI monitor color range from limited to full",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "display.hdmi-color-range"
+  },
+  {
+   "id": "harvest-yubikey-update",
+   "query": "my yubikey flashes during updates but the Update UX never prompts for it",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "updates.security-key"
+  },
+  {
+   "id": "harvest-rashin-phantom",
+   "query": "rashin claims tools execute successfully but files never get created",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "rashin.phantom-tools"
+  },
+  {
+   "id": "harvest-double-launcher",
+   "query": "both the island launcher and the ryoku launcher open at the same time",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "launcher.double-open"
+  },
+  {
+   "id": "harvest-owner-question",
+   "query": "who is the owner of this config file",
+   "difficulty": "contextual",
+   "expected": "answer",
+   "intent_id": "updates.user-edits"
+  },
+  {
+   "id": "harvest-vm-stall",
+   "query": "install on intel Mac Parallels stalls at password acceptance",
+   "difficulty": "easy",
+   "expected": "answer",
+   "intent_id": "install.vm-stall"
+  }
+ ]
 }
